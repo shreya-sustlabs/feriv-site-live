@@ -14,8 +14,8 @@ export const isDoorOpen = (v: number) => v === DOOR_OPEN_VALUE;
 export const doorLabel = (v: number) => (isDoorOpen(v) ? "Open" : "Closed");
 export const DOOR_HINT = `${1 - DOOR_OPEN_VALUE} = closed, ${DOOR_OPEN_VALUE} = open`;
 
-export const LOGGER_BROKER = import.meta.env.VITE_LOGGER_MQTT_URL || "wss://mqtt.staging.sustlabs.com:8084/mqtt";
-export const METER_BROKER = import.meta.env.VITE_METER_MQTT_URL || "wss://emc.broker.sustlabs.com:8084/mqtt";
+export const LOGGER_BROKER = import.meta.env.LOGGER_MQTT_URL || "wss://mqtt.staging.sustlabs.com:8084/mqtt";
+export const METER_BROKER = import.meta.env.METER_MQTT_URL || "wss://emc.broker.sustlabs.com:8084/mqtt";
 
 export type SignalKind = "door" | "temperature" | "level" | "pressure";
 

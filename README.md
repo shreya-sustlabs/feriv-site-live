@@ -19,8 +19,8 @@ because live readings come straight from the MQTT brokers.
 
 | What | Broker | Topic |
 | --- | --- | --- |
-| Door, room temperature, water level, water pressure | `VITE_LOGGER_MQTT_URL` (staging) | `logger/signals/L6O26JT6` |
-| Power right now, appliances | `VITE_METER_MQTT_URL` (EMC) | `raw/13408`, `meter/eltagData/13408` |
+| Door, room temperature, water level, water pressure | `LOGGER_MQTT_URL` (staging) | `logger/signals/L6O26JT6` |
+| Power right now, appliances | `METER_MQTT_URL` (EMC) | `raw/13408`, `meter/eltagData/13408` |
 | Power source (aux1 = 1 → battery, else grid) | EMC | `auxData/13408` |
 | Contactor commands | EMC | `stmUpdateTopic/13408` |
 
