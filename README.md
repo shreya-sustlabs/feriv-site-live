@@ -1,4 +1,4 @@
-# feriv-site-live
+
 
 Admin-only live view of one site (site 14, Office Testing) in the Feriv Enterprise v14 design.
 The styles and icons are copied verbatim from `Feriv_Enterprise_v14.html` (`src/styles/feriv.css`, `src/ui/sprite.svg`).
@@ -39,4 +39,4 @@ The meter channel map and contactor protocol come from `emc/meter-live`.
   published with QoS 1, and checked against the channel's power. PLC inputs are read-only.
 
 No history, DG & fuel, support or digital twin.
-# feriv-site-live
+

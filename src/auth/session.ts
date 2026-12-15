@@ -39,6 +39,16 @@ interface Claims {
 
 const KEY = "feriv-site-live.session";
 
+/**
+ * Where the sign-in API lives. In `npm run dev` it is empty: /api is called on
+ * this origin and Vite proxies it. A production build is plain static files with
+ * no proxy, so it calls the backend directly (the backend allows cross-origin
+ * requests). Override with API_BASE_URL at build time.
+ */
+const API_BASE = (
+	import.meta.env.API_BASE_URL || (import.meta.env.PROD ? "https://pg2-api.staging.sustlabs.com" : "")
+).replace(/\/+$/, "");
+
 export function decodeJwt(token: string): Claims | null {
 	try {
 		const part = token.split(".")[1];
@@ -79,7 +89,7 @@ export function clearSession() {
 async function post<T>(path: string, body: unknown): Promise<T> {
 	let res: Response;
 	try {
-		res = await fetch(path, {
+		res = await fetch(`${API_BASE}${path}`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(body),

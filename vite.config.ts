@@ -9,6 +9,9 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		plugins: [react()],
+		// Variables with these prefixes are built into the browser bundle (they hold
+		// public URLs only). API_PROXY_TARGET has no such prefix and stays server-side.
+		envPrefix: ["VITE_", "API_BASE_URL", "LOGGER_MQTT_URL", "METER_MQTT_URL"],
 		server: {
 			port: 5180,
 			proxy: { "/api": { target: apiTarget, changeOrigin: true } },
