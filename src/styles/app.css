@@ -1,0 +1,159 @@
+/* Additions on top of feriv.css (the prototype stylesheet), using its tokens. */
+
+/* Sign-in */
+.login15{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.login15card{width:420px;max-width:100%;padding:32px 30px;display:grid;gap:14px}
+.login15field{display:grid;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
+.login15field input{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.login15field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.login15err{font-size:12.5px;line-height:1.55;color:var(--red);background:var(--red-soft);border-radius:10px;padding:10px 12px}
+
+/* Live-data tweaks */
+.topright .badge{font-size:11px}
+.resource-card9.unknown{box-shadow:inset 0 3px var(--line)}
+.resource-state9.unknown{color:var(--muted)}
+.windlabel{background:none;border:0}
+.alignedchart .chartsvg{max-height:190px}
+.routes11{max-height:320px;overflow:auto}
+@media (max-width:900px){.topright .badge{display:none}}
+
+/* ============ v15 · interactive layer (tokens from feriv.css) ============ */
+
+/* Page entrance: children rise in one after another */
+.stagger15>*{animation:rise15 .45s cubic-bezier(.2,.8,.2,1) both}
+.stagger15>*:nth-child(2){animation-delay:.04s}.stagger15>*:nth-child(3){animation-delay:.08s}
+.stagger15>*:nth-child(4){animation-delay:.12s}.stagger15>*:nth-child(5){animation-delay:.16s}
+.stagger15>*:nth-child(n+6){animation-delay:.2s}
+@keyframes rise15{from{opacity:0;transform:translateY(10px)}}
+
+/* Tabs with icons */
+.tabs15 button{display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s,border-color .2s}
+.tabs15 button svg{width:14px;height:14px}
+.tabs15 button:not([aria-pressed="true"]):hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));color:var(--ink)}
+
+/* Headline tiles */
+.kpi15{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi15 .stat{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.kpi15 button.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.kpi15 .val{font-variant-numeric:tabular-nums}
+.kpispark15{margin:2px 0 4px}
+.kpispark15 svg{width:100%!important}
+.warn15{border-color:color-mix(in srgb,var(--amber) 45%,var(--line));box-shadow:inset 0 3px var(--amber),var(--shadow)}
+.srcbar15{display:flex;gap:4px;margin:8px 0 6px}
+.srcbar15 i{flex:1;font-style:normal;font-size:10px;font-weight:600;text-align:center;padding:4px 0;border-radius:6px;background:var(--surface2);color:var(--faint);border:1px solid var(--line2);transition:all .3s}
+.src15.grid .srcbar15 i.on{background:color-mix(in srgb,var(--grid) 18%,transparent);color:var(--grid);border-color:color-mix(in srgb,var(--grid) 45%,transparent)}
+.src15.battery .srcbar15 i.on{background:color-mix(in srgb,var(--bat14) 18%,transparent);color:var(--bat14);border-color:color-mix(in srgb,var(--bat14) 45%,transparent)}
+@media(max-width:1200px){.kpi15{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Live pulse dot */
+.pulse15{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--faint);align-self:flex-start;margin-top:4px}
+.pulse15.normal{background:var(--green);animation:pulse 2.4s infinite}
+.pulse15.review{background:var(--amber)}
+.pulse15.inline{display:inline-block;margin:0 8px 0 0;vertical-align:1px}
+
+/* Signal cards */
+.siggrid15{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.sig15{display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .3s}
+.sig15 .resource-foot9{margin-top:auto}
+.click15{cursor:pointer}
+.click15:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.flash15{animation:flash15 .9s ease-out}
+@keyframes flash15{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent),var(--shadow)}100%{box-shadow:0 0 0 12px transparent,var(--shadow)}}
+.resource-card9.review.flash15,.resource-card9.critical.flash15{animation:none}
+.mini15{width:26px!important;height:26px!important;border-radius:8px!important;margin-right:8px;vertical-align:middle}
+.mini15 svg{width:14px!important;height:14px!important}
+.resource-head9 h3{line-height:1.3}
+
+/* Trend chip */
+.trend15{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--surface2);color:var(--muted);margin:6px 0 2px}
+.trend15 svg{width:11px;height:11px;stroke:currentColor;stroke-width:2;fill:none}
+.trend15.up{color:var(--amber);background:var(--amber-soft)}
+.trend15.down{color:var(--blue);background:var(--blue-soft)}
+
+/* Tank with a moving surface */
+.tank15 .tank-fill9{transition:height 1s cubic-bezier(.2,.8,.2,1);overflow:visible}
+.wave15{position:absolute;left:-50%;top:-7px;width:200%;height:10px;animation:wave15 3.2s linear infinite}
+.wave15 path{fill:color-mix(in srgb,var(--blue) 60%,var(--surface))}
+@keyframes wave15{to{transform:translateX(25%)}}
+
+/* Dial gauge */
+.gaugewrap15{display:grid;place-items:center;margin:10px 0 4px}
+.gauge15{width:190px;max-width:100%;height:auto;overflow:visible}
+.gauge15-track{fill:none;stroke:var(--line);stroke-width:11;stroke-linecap:round}
+.gauge15-fill{fill:none;stroke-width:11;stroke-linecap:round;filter:drop-shadow(0 2px 6px color-mix(in srgb,currentColor 20%,transparent))}
+.gauge15-tick{stroke:var(--faint);stroke-width:1.2;opacity:.6}
+.gauge15-needle{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.gauge15-hub{fill:var(--ink)}
+.gauge15-val{font:650 22px Inter,sans-serif;fill:var(--ink);letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.gauge15-unit{font-size:12px;font-weight:500;fill:var(--muted);letter-spacing:0}
+.gauge15-lim{font:500 10px Inter,sans-serif;fill:var(--faint)}
+
+/* Door that opens */
+.door15{width:80px;height:118px;flex-shrink:0;perspective:320px}
+.door15-frame{width:100%;height:100%;border:3px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:color-mix(in srgb,var(--amber) 10%,var(--surface2));position:relative;overflow:visible}
+.door15-leaf{position:absolute;inset:4px 4px 0;border-radius:6px 6px 0 0;background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--line);transform-origin:left center;transition:transform .8s cubic-bezier(.3,1.4,.5,1),box-shadow .5s;box-shadow:inset -6px 0 0 color-mix(in srgb,var(--green) 22%,transparent)}
+.door15-leaf i{position:absolute;right:10px;top:52%;width:6px;height:14px;border-radius:3px;background:var(--muted)}
+.door15.open .door15-leaf{transform:rotateY(-58deg);box-shadow:inset -6px 0 0 color-mix(in srgb,var(--amber) 45%,transparent),8px 0 18px #0003}
+.door15.unk .door15-leaf{opacity:.5}
+.doorstrip15{display:flex;gap:2px;height:8px;margin:4px 0 14px}
+.doorstrip15 i{flex:1;border-radius:2px;background:var(--line)}
+.doorstrip15 i.c{background:color-mix(in srgb,var(--green) 55%,var(--surface))}
+.doorstrip15 i.o{background:var(--amber)}
+
+/* Interactive time chart */
+.tchart15{position:relative}
+.tchart15 svg{cursor:crosshair;outline:none;display:block;width:100%;height:auto}
+.tchart15 svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.tchart15-live{animation:alarm 2s ease-in-out infinite}
+.tchart15-tip{position:absolute;top:4px;transform:translateX(-50%);pointer-events:none;background:var(--ink);color:var(--surface);border-radius:9px;padding:6px 10px;font-size:12px;white-space:nowrap;box-shadow:var(--shadow-lg);display:grid;gap:1px;z-index:2}
+.tchart15-tip small{font-size:10px;opacity:.7}
+.tstats15{display:flex;flex-wrap:wrap;gap:8px 22px;margin:4px 0 8px}
+.tstats15 span{display:grid;gap:1px}
+.tstats15 small{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px}
+.tstats15 b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.alignedchart{transition:box-shadow .4s,border-color .4s}
+.alignedchart header h3{display:flex;align-items:center}
+.spot15{animation:spot15 1.8s ease-out}
+@keyframes spot15{0%,30%{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}}
+.rowlink15{cursor:pointer}
+.rowlink15:hover td{background:var(--surface2)}
+
+/* Phase balance */
+.phases15{display:grid;gap:16px}
+.phase15-head{display:flex;align-items:center;gap:8px;font-size:13px}
+.phase15-head strong{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums}
+.phase15-dot{width:10px;height:10px;border-radius:3px}
+.phase15-bar{height:10px;border-radius:6px;background:var(--surface2);overflow:hidden;margin:8px 0 6px}
+.phase15-bar i{display:block;height:100%;border-radius:6px;transition:width .9s cubic-bezier(.2,.8,.2,1);opacity:.85}
+.phase15-meta{display:flex;gap:16px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Activity feed */
+.feed15{list-style:none;margin:0;padding:0;display:grid;max-height:300px;overflow:auto}
+.feed15-item{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line2);animation:rise15 .4s both}
+.feed15-item:first-child{border-top:0}
+.feed15-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
+.feed15-ic svg{width:15px;height:15px}
+.feed15-item.ok .feed15-ic{background:var(--green-soft);color:var(--green)}
+.feed15-item.warn .feed15-ic{background:var(--amber-soft);color:var(--amber)}
+.feed15-item.bad .feed15-ic{background:var(--red-soft);color:var(--red)}
+.feed15-item.info .feed15-ic{background:var(--blue-soft);color:var(--blue)}
+.feed15-item b{display:block;font-size:13px;font-weight:600}
+.feed15-item small{display:block;font-size:11px;color:var(--faint)}
+.feed15-item time{font-size:11px;color:var(--faint);white-space:nowrap}
+.feed15-empty{font-size:12.5px;color:var(--muted);padding:18px 0;line-height:1.6}
+
+/* Appliances */
+.appliance{transition:background .25s,border-color .25s,transform .2s,box-shadow .2s}
+.appliance:hover{box-shadow:var(--shadow)}
+.appbar15{width:70%;height:4px;border-radius:3px;background:var(--line2);overflow:hidden}
+.appbar15 i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.appstate.live15:before{animation:pulse 2.4s infinite;box-shadow:0 0 0 0 var(--accent)}
+.count15{font-size:9px;margin-left:6px;padding:1px 5px;border-radius:8px;background:var(--surface2);color:var(--muted)}
+.appliancehead .seg button{font-size:11px}
+
+/* Controls */
+.swrow15{display:inline-flex;align-items:center;gap:10px}
+.busy15{opacity:.7;animation:alarm 1s infinite}
+.ctl13 .spin{display:inline-block}
+
+@media (prefers-reduced-motion:reduce){.wave15,.door15-leaf,.stagger15>*{animation:none;transition:none}}
