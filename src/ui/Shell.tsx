@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { istHm } from "../format";
 import type { ConnStatus } from "../mqtt/useLoggerFeed";
+import { AlertToasts } from "../site/AlertToasts";
 import { useSite } from "../site/SiteData";
 import { I } from "./kit";
 
@@ -34,13 +35,14 @@ function Conn({ label, status, live }: { label: string; status: ConnStatus; live
 	);
 }
 
-export function Shell({ email, onSignOut, onSites, children }: { email: string; onSignOut: () => void; onSites: () => void; children: ReactNode }) {
+export function Shell({ email, onSignOut, onSites, onSite, children }: { email: string; onSignOut: () => void; onSites: () => void; onSite: () => void; children: ReactNode }) {
 	const { now, logger, loggerLive, meter, meterLive } = useSite();
 	const { theme, cycle } = useTheme();
 	const initials = email.slice(0, 2).toUpperCase();
 
 	return (
 		<div className="shell">
+			<AlertToasts onOpen={onSite} />
 			<aside className="side" aria-label="Primary">
 				<div className="brand brand14">
 					<i className="flogo14" role="img" aria-label="Feriv" />

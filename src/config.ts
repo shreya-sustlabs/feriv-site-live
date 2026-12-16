@@ -98,7 +98,23 @@ export const METER_TOPICS = {
 	control: `stmUpdateTopic/${METER_ID}`,
 } as const;
 
-/** aux1 = 1 → the site is on battery; otherwise grid. DG has no input yet. */
+/**
+ * The kettle runs on the DG and has its own meter (as in meter-live). It is not part
+ * of meter 13408's total. Alerts come from the same meter, on `alertTopic`.
+ */
+export const KETTLE = {
+	meterId: "9752",
+	id: "kettle",
+	name: "Kettle",
+	icon: "kettle",
+	source: "dg",
+	topic: "raw/9752",
+	alertTopic: "test/event/9752",
+	/** Alert codes that mark the kettle itself as critical (AR = arcing). */
+	alarmCodes: ["AR"] as string[],
+} as const;
+
+/** aux1 = 1 → the main supply is battery; otherwise grid. The DG feeds only the kettle. */
 export const BATTERY_AUX = "aux1";
 
 export interface PhaseDef {

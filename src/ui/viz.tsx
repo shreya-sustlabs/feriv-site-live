@@ -74,7 +74,7 @@ export function Sparkline({ values, width = 110, height = 32, color = "var(--acc
 					<stop offset="1" stopColor={color} stopOpacity="0" />
 				</linearGradient>
 			</defs>
-			<path d={`${d} L${width - 1} ${height} L1 ${height}Z`} fill={`url(#${gid})`} />
+			<path d={`${d} L${width - 1} ${height} L1 ${height}Z`} fill={`url(#${gid})`} stroke="none" />
 			<path d={d} fill="none" stroke={color} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
 			<circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r={2.6} fill={color} />
 		</svg>

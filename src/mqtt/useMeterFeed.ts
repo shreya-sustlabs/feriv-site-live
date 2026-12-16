@@ -1,6 +1,7 @@
 import mqtt, { type MqttClient } from "mqtt";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { METER_BROKER, METER_TOPICS } from "../config";
+import { KETTLE, METER_BROKER, METER_TOPICS } from "../config";
+import { addAlert, type Alert } from "../live/alerts";
 import type { ConnStatus } from "./useLoggerFeed";
 
 /** One eltag channel: [active W, reactive VAr, kWh, kVAh, current A]. */
@@ -40,6 +41,10 @@ export interface MeterFeed {
 	metering?: Stamped<MeteringPayload>;
 	appliance?: Stamped<EltagPayload>;
 	aux?: Stamped<AuxPayload>;
+	/** raw/9752: the kettle's own meter, fed from the DG. */
+	kettle?: Stamped<MeteringPayload>;
+	/** AR / SC / EL from test/event/9752, one entry per code and phase. */
+	alerts: Alert[];
 	/**
 	 * Last command seen on stmUpdateTopic, ours or anyone's. `retained` marks the
 	 * broker's stored copy, which can be stale.
@@ -51,12 +56,18 @@ export interface MeterFeed {
 
 const MAX_HISTORY = 900;
 
+/**
+ * False for a meter's failed readings ({"readNull": "true", …}, sent e.g. while the
+ * supply changes over). They carry no power, so the last good reading is kept.
+ */
+const hasPower = (m: unknown) => Number.isFinite((m as MeteringPayload | null)?.a);
+
 type Key = keyof typeof METER_TOPICS;
 export type Publish = (topic: string, payload: unknown) => Promise<void>;
 
-/** Office meter 13408 over MQTT, as in meter-live: metering, channels, aux inputs and contactor commands. */
+/** Office meter 13408 over MQTT, as in meter-live: metering, channels, aux inputs and contactor commands, plus the kettle meter and its alerts. */
 export function useMeterFeed(): MeterFeed & { publish: Publish } {
-	const [state, setState] = useState<MeterFeed>({ status: "connecting", error: null, powerHistory: [] });
+	const [state, setState] = useState<MeterFeed>({ status: "connecting", error: null, alerts: [], powerHistory: [] });
 	const clientRef = useRef<MqttClient | null>(null);
 
 	useEffect(() => {
@@ -70,7 +81,7 @@ export function useMeterFeed(): MeterFeed & { publish: Publish } {
 
 		client.on("connect", () => {
 			setState(s => ({ ...s, status: "connected", error: null }));
-			client.subscribe([...keyByTopic.keys()], err => {
+			client.subscribe([...keyByTopic.keys(), KETTLE.topic, KETTLE.alertTopic], err => {
 				if (err) setState(s => ({ ...s, error: `Subscribe failed: ${err.message}` }));
 			});
 		});
@@ -80,7 +91,7 @@ export function useMeterFeed(): MeterFeed & { publish: Publish } {
 
 		client.on("message", (topic, buf, packet) => {
 			const key = keyByTopic.get(topic);
-			if (!key) return;
+			if (!key && topic !== KETTLE.topic && topic !== KETTLE.alertTopic) return;
 			let data: unknown;
 			try {
 				data = JSON.parse(buf.toString());
@@ -88,12 +99,25 @@ export function useMeterFeed(): MeterFeed & { publish: Publish } {
 				return;
 			}
 			const at = Date.now();
+			if (topic === KETTLE.topic) {
+				// A retained copy can be old, so wait for a live reading.
+				if (!packet.retain && hasPower(data)) setState(s => ({ ...s, kettle: { data: data as MeteringPayload, at } }));
+				return;
+			}
+			if (topic === KETTLE.alertTopic) {
+				if (!packet.retain)
+					setState(s => {
+						const alerts = addAlert(s.alerts, data, at);
+						return alerts === s.alerts ? s : { ...s, alerts };
+					});
+				return;
+			}
+			if (key === "metering" && !hasPower(data)) return;
 			setState(s => {
 				switch (key) {
 					case "metering": {
 						const m = data as MeteringPayload;
-						const powerHistory =
-							typeof m.a === "number" ? [...s.powerHistory, { at, w: m.a }].slice(-MAX_HISTORY) : s.powerHistory;
+						const powerHistory = [...s.powerHistory, { at, w: m.a }].slice(-MAX_HISTORY);
 						return { ...s, metering: { data: m, at }, powerHistory };
 					}
 					case "appliance":
@@ -102,6 +126,8 @@ export function useMeterFeed(): MeterFeed & { publish: Publish } {
 						return { ...s, aux: { data: data as AuxPayload, at } };
 					case "control":
 						return { ...s, control: { data, at, retained: packet.retain } };
+					default:
+						return s;
 				}
 			});
 		});

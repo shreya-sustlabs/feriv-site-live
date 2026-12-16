@@ -51,3 +51,4 @@
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
 <symbol id="i-clipboard12" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-3M9 2h6v5H9zM8 12h8M8 16h6"/></symbol><symbol id="i-data12" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v7c0 4 16 4 16 0v-7M12 9v5m0 3h.01"/></symbol>
+<symbol id="i-kettle" viewBox="0 0 24 24"><path d="M7 8.5h10l1.4 11.5H5.6zM9.5 8.5V6.5h5v2M12 4.5v2M17.4 10.8c2.3 0 3.1 1.4 3.1 3.3s-.8 3.4-2.8 3.4M7.3 11.2 4 8.6"/></symbol>

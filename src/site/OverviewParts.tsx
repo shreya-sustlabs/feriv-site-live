@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PHASES } from "../config";
+import { KETTLE, PHASES } from "../config";
 import { ago, fixed, istHm, kw, power } from "../format";
 import { I } from "../ui/kit";
 import { Sparkline, useTween } from "../ui/viz";
@@ -9,12 +9,13 @@ export type Tab = "overview" | "deepdive" | "controls";
 
 /** Four headline tiles ("stats" in the prototype), each a way into the detail. */
 export function KpiStrip({ go }: { go: (t: Tab, focus?: string) => void }) {
-	const { totalW, meter, meterLive, today, source, doorOpen, loggerLive, reading, now } = useSite();
+	const { totalW, meter, meterLive, today, source, channels, doorOpen, loggerLive, reading, now } = useSite();
 	const w = useTween(totalW ?? null);
 	const kwh = useTween(today.kwh ?? null);
 	const hist = meter.powerHistory.filter(p => p.at >= now - 10 * 60_000).map(p => p.w);
 	const peak = hist.length ? Math.max(...hist) : undefined;
 	const door = reading(DOOR_SIGNAL);
+	const dgOn = (channels.find(c => c.id === KETTLE.id)?.w ?? 0) >= 1;
 	return (
 		<div className="stats kpi15">
 			<button className="card stat" onClick={() => go("controls")}>
@@ -48,9 +49,9 @@ export function KpiStrip({ go }: { go: (t: Tab, focus?: string) => void }) {
 				<div className="srcbar15" aria-hidden="true">
 					<i className={source === "grid" ? "on" : ""}>Grid</i>
 					<i className={source === "battery" ? "on" : ""}>Battery</i>
-					<i>DG</i>
+					<i className={dgOn ? "dg" : ""}>DG</i>
 				</div>
-				<div className="foot">{meter.aux ? "Supplying the site now" : "Waiting for the meter"}</div>
+				<div className="foot">{!meter.aux ? "Waiting for the meter" : dgOn ? "Supplying the site · DG feeds the kettle" : "Supplying the site now"}</div>
 			</div>
 			<button className={`card stat ${doorOpen ? "warn15" : ""}`} onClick={() => go("deepdive", DOOR_SIGNAL)}>
 				<div className="lbl">
@@ -117,9 +118,10 @@ export function PhaseCard() {
 	);
 }
 
-const EVENT_ICON: Record<EventKind, string> = { door: "panel", source: "bolt", logger: "wifi", meter: "panel", command: "settings" };
+const EVENT_ICON: Record<EventKind, string> = { door: "panel", source: "bolt", logger: "wifi", meter: "panel", command: "settings", alert: "alert" };
 const FILTERS: [string, EventKind[] | null][] = [
 	["All", null],
+	["Alerts", ["alert"]],
 	["Door", ["door"]],
 	["Power", ["source", "command"]],
 	["Devices", ["logger", "meter"]],
@@ -161,7 +163,7 @@ export function ActivityFeed() {
 						</li>
 					))
 				) : (
-					<li className="feed15-empty">Nothing yet. Door changes, source switches and commands appear here as they happen.</li>
+					<li className="feed15-empty">Nothing yet. Alerts, door changes, source switches and commands appear here as they happen.</li>
 				)}
 			</ul>
 		</section>

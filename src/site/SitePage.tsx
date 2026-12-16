@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { SITE, isDoorOpen } from "../config";
+import { KETTLE, SITE, isDoorOpen } from "../config";
 import { ago, fixed, power } from "../format";
+import { alertTitle } from "../live/alerts";
 import { I } from "../ui/kit";
 import { AppliancesCard } from "./Appliances";
 import { ControlsTab } from "./Controls";
@@ -13,6 +14,25 @@ const TABS: [Tab, string, string][] = [
 	["deepdive", "Deep dive", "chart"],
 	["controls", "Controls", "settings"],
 ];
+
+/** AR / SC / EL from the meter. Stays up for as long as the alert is active. */
+function HazardAlerts() {
+	const { alerts, now } = useSite();
+	return alerts.map(a => (
+		<div key={a.key} className="sitealert11">
+			<span className="ic">
+				<I n="alert" />
+			</span>
+			<div>
+				<h2>Critical · {alertTitle(a)}</h2>
+				<p>
+					Check the panel now. Started {ago(a.since, now)}
+					{a.value ? ` · ${a.value}` : ""} · Meter {KETTLE.meterId}
+				</p>
+			</div>
+		</div>
+	));
+}
 
 function SiteAlert() {
 	const { loggerLive, logger, doorOpen, reading, now } = useSite();
@@ -52,14 +72,18 @@ function SiteAlert() {
 }
 
 function SiteGlance({ go }: { go: (t: Tab) => void }) {
-	const { loggerLive, logger, meterLive, meter, source, totalW, doorOpen, now } = useSite();
+	const { alerts, loggerLive, logger, meterLive, meter, source, totalW, doorOpen, now } = useSite();
 	const m = meter.metering?.data;
-	const title = !loggerLive
+	const title = alerts.length
+		? "Critical alert. Check the panel now."
+		: !loggerLive
 		? "Site sensors are not reporting."
 		: doorOpen
 			? "The Main DB door is open."
 			: "A calm view of the site.";
-	const text = !loggerLive
+	const text = alerts.length
+		? `${alerts.map(alertTitle).join(", ")}.`
+		: !loggerLive
 		? "Door, temperature, level and pressure stay at their last values until the sensors reconnect."
 		: doorOpen
 			? "Everything else reads normally. Confirm the door is meant to be open."
@@ -158,7 +182,7 @@ export function SitePage({ onBack }: { onBack: () => void }) {
 					</div>
 					<div className="metadata-strip">
 						<span>4 sensors</span>
-						<span>11 metered loads</span>
+						<span>12 metered loads</span>
 						<span>Owner: {SITE.owner}</span>
 					</div>
 				</div>
@@ -169,6 +193,7 @@ export function SitePage({ onBack }: { onBack: () => void }) {
 					</button>
 				</div>
 			</div>
+			<HazardAlerts />
 			<SiteAlert />
 			<div className="pstrip13">
 				<I n="shield" />

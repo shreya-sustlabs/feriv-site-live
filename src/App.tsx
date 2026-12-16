@@ -59,7 +59,10 @@ export function App() {
 			) : (
 				<SiteDataProvider user={session.email}>
 					<UiProvider>
-						<Shell email={session.email} onSignOut={signOut} onSites={() => navigate("#/sites")}>
+						<Shell email={session.email} onSignOut={signOut} onSites={() => navigate("#/sites")} onSite={() => {
+							navigate(SITE_HASH);
+							scrollTo({ top: 0, behavior: "smooth" });
+						}}>
 							{route === "site" ? (
 								<SitePage onBack={() => navigate("#/sites")} />
 							) : (

@@ -22,6 +22,8 @@ because live readings come straight from the MQTT brokers.
 | Door, room temperature, water level, water pressure | `LOGGER_MQTT_URL` (staging) | `logger/signals/L6O26JT6` |
 | Power right now, appliances | `METER_MQTT_URL` (EMC) | `raw/13408`, `meter/eltagData/13408` |
 | Power source (aux1 = 1 → battery, else grid) | EMC | `auxData/13408` |
+| Kettle (runs on the DG, own meter) | EMC | `raw/9752` |
+| User alerts: AR arcing, SC short circuit, EL earth leakage | EMC | `test/event/9752` |
 | Contactor commands | EMC | `stmUpdateTopic/13408` |
 
 The site, assets and signal IDs are hard-coded in `src/config.ts` (what was inserted on stage).
@@ -38,5 +40,5 @@ The meter channel map and contactor protocol come from `emc/meter-live`.
 - **Site · Controls**: contactors 5–7 (AC Conditioner, Office light & fan, Pump backside office). Each switch is reviewed,
   published with QoS 1, and checked against the channel's power. PLC inputs are read-only.
 
-No history, DG & fuel, support or digital twin.
+No history, DG fuel, support or digital twin.
 

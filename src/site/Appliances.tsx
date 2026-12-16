@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FITTED_CONTACTORS, SITE } from "../config";
+import { FITTED_CONTACTORS, KETTLE, SITE } from "../config";
 import { fixed, power } from "../format";
 import type { Channel } from "../live/channels";
 import { I, useUi } from "../ui/kit";
@@ -9,33 +9,36 @@ const RUNNING_W = 1;
 
 export function channelState(c: Channel, live: boolean, supplyOn: boolean) {
 	if (!supplyOn) return "cut" as const;
-	if (!live || c.w === undefined) return "unknown" as const;
+	// A load on its own meter doesn't depend on the main meter; its `w` is unset when it stops reporting.
+	if ((!live && !c.source) || c.w === undefined) return "unknown" as const;
 	return c.w >= RUNNING_W ? ("on" as const) : ("off" as const);
 }
 
 function ApplianceCard({ c, max }: { c: Channel; max: number }) {
-	const { meterLive, contactors } = useSite();
+	const { meterLive, contactors, kettleAlarm } = useSite();
 	const { openSheet } = useUi();
 	const supplyOn = c.contactor ? contactors.on[c.contactor - 1] : true;
 	const st = channelState(c, meterLive, supplyOn);
+	const alarm = c.id === KETTLE.id && kettleAlarm;
 	const value = st === "unknown" ? "No current reading" : st === "cut" ? "Supply cut" : st === "off" ? "0 W" : power(c.w);
 	return (
 		<button
-			className={`appliance ${st === "off" || st === "cut" ? "off" : ""} ${st === "unknown" ? "unknown" : ""}`}
-			aria-label={`${c.name}: ${st}`}
+			className={`appliance ${st === "off" || st === "cut" ? "off" : ""} ${st === "unknown" ? "unknown" : ""} ${alarm ? "alarm15" : ""}`}
+			aria-label={`${c.name}: ${st}${alarm ? ", arcing alert" : ""}`}
 			onClick={() => openSheet(<ApplianceSheet id={c.id} />)}
 		>
 			<span className="appicon">
 				<I n={c.icon} />
 			</span>
 			{c.contactor && <span className="appmanaged">Switchable</span>}
+			{c.source === "dg" && <span className="appmanaged">On DG</span>}
 			<span className="appname">{c.name}</span>
 			<span className="appvalue">{value}</span>
 			<span className="appbar15" aria-hidden="true">
 				<i style={{ width: `${st === "on" ? Math.max(4, ((c.w ?? 0) / max) * 100) : 0}%` }} />
 			</span>
 			<span className={`appstate${st === "on" ? " live15" : ""}`}>
-				{st === "unknown" ? "Unknown" : st === "cut" ? "Supply cut" : st === "off" ? "Off" : "Running"}
+				{alarm ? "Arcing" : st === "unknown" ? "Unknown" : st === "cut" ? "Supply cut" : st === "off" ? "Off" : "Running"}
 			</span>
 		</button>
 	);
@@ -119,7 +122,7 @@ export function ApplianceSheet({ id }: { id: string }) {
 								: st === "cut"
 									? "Supply cut at its contactor"
 									: st === "on"
-										? `Running now · from ${source === "battery" ? "battery" : "grid"}`
+										? `Running now · from ${(c.source ?? source) === "dg" ? "DG" : (c.source ?? source)}`
 										: "Off now"}
 						</p>
 					</div>
@@ -153,7 +156,9 @@ export function ApplianceSheet({ id }: { id: string }) {
 				<p className="appactioninfo">
 					{c.contactor
 						? "Feriv can cut or restore this channel's supply at its contactor. Use the appliance's own switch for everyday use."
-						: c.id === "other"
+						: c.id === KETTLE.id
+							? `Fed from the DG and measured by its own meter (${KETTLE.meterId}), so it is not part of the main meter's total. It is metered only.`
+							: c.id === "other"
 							? "Loads the meter sees that are not wired to a channel. Meter total minus every channel."
 							: "No contactor is fitted on this channel. It is metered only."}
 				</p>

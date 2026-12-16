@@ -1,4 +1,4 @@
-import { BATTERY_AUX, PHASES } from "../config";
+import { BATTERY_AUX, KETTLE, PHASES } from "../config";
 import type { AuxPayload, EltagPayload, MeteringPayload } from "../mqtt/useMeterFeed";
 
 export interface Channel {
@@ -8,6 +8,8 @@ export interface Channel {
 	phase: string;
 	/** Contactor that feeds it, when Feriv can cut its supply. */
 	contactor: number | null;
+	/** Fixed source, for a load on its own meter (the kettle on DG); otherwise the main supply. */
+	source?: SourceId;
 	/** Watts now; undefined until data arrives. */
 	w?: number;
 	current?: number;
@@ -15,8 +17,11 @@ export interface Channel {
 	kwh?: number;
 }
 
-/** Every meter channel, then whatever the meter sees that no channel covers. */
-export function buildChannels(eltag?: EltagPayload, m?: MeteringPayload): Channel[] {
+/**
+ * Every meter channel, the kettle (own meter, on DG), then whatever the main meter sees
+ * that no channel covers. Pass `kettle` only while it is reporting.
+ */
+export function buildChannels(eltag?: EltagPayload, m?: MeteringPayload, kettle?: MeteringPayload): Channel[] {
 	const list: Channel[] = [];
 	let sum = 0;
 	for (const p of PHASES) {
@@ -39,6 +44,18 @@ export function buildChannels(eltag?: EltagPayload, m?: MeteringPayload): Channe
 		});
 	}
 	list.push({
+		id: KETTLE.id,
+		name: KETTLE.name,
+		icon: KETTLE.icon,
+		phase: `Meter ${KETTLE.meterId} · DG`,
+		contactor: null,
+		source: KETTLE.source,
+		w: kettle && Math.max(0, kettle.a),
+		kvar: kettle?.r as number | undefined,
+		kwh: kettle?.e,
+		current: kettle?.c,
+	});
+	list.push({
 		id: "other",
 		name: "Not on a channel",
 		icon: "plug",
@@ -51,7 +68,7 @@ export function buildChannels(eltag?: EltagPayload, m?: MeteringPayload): Channe
 
 export type SourceId = "grid" | "battery" | "dg";
 
-/** Battery when its aux input reads 1; otherwise the grid. DG has no input yet. */
+/** The main supply: battery when its aux input reads 1; otherwise the grid. */
 export function activeSource(aux: AuxPayload | undefined): SourceId {
 	return Number(aux?.[BATTERY_AUX]) === 1 ? "battery" : "grid";
 }

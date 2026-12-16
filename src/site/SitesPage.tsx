@@ -1,13 +1,16 @@
 import { SITE } from "../config";
 import { kw } from "../format";
+import { alertTitle } from "../live/alerts";
 import { I } from "../ui/kit";
 import { useSite } from "./SiteData";
 
 /** The Sites list ("simpleStoresView" in the prototype). One site for now. */
 export function SitesPage({ onOpen }: { onOpen: () => void }) {
-	const { totalW, channels, meterLive, loggerLive, doorOpen, logger } = useSite();
+	const { totalW, channels, meterLive, loggerLive, doorOpen, logger, alerts } = useSite();
 	const icons = channels.filter(c => c.contactor || c.icon === "ac").slice(0, 5);
-	const line = !loggerLive
+	const line = alerts.length
+		? `${alerts.map(alertTitle).join(", ")}. Check the panel now.`
+		: !loggerLive
 		? logger.lastAt
 			? "Site sensors are not reporting. Readings are the last values received."
 			: "Waiting for site sensors. Their states are unknown."
@@ -33,7 +36,12 @@ export function SitesPage({ onOpen }: { onOpen: () => void }) {
 								{SITE.kind}
 							</div>
 						</div>
-						{!loggerLive ? (
+						{alerts.length ? (
+							<span className="badge b-critical">
+								<I n="alert" />
+								{alerts.length === 1 ? "1 alert" : `${alerts.length} alerts`}
+							</span>
+						) : !loggerLive ? (
 							<span className="badge b-visibility">
 								<I n="wifioff" />
 								No visibility

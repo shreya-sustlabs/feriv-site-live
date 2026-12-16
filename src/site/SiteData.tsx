@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ASSETS, isDoorOpen } from "../config";
+import { ASSETS, KETTLE, isDoorOpen } from "../config";
+import { alertTitle, isActive, occurrenceId, type Alert } from "../live/alerts";
 import { activeSource, buildChannels, type Channel, type SourceId } from "../live/channels";
 import { useContactors } from "../live/useContactors";
 import { useTodayKwh } from "../live/useTodayKwh";
@@ -11,7 +12,7 @@ export const LOGGER_STALE_MS = 5 * 60_000;
 /** Meter channels count as stale after this long. */
 export const METER_STALE_MS = 30_000;
 
-export type EventKind = "door" | "source" | "logger" | "meter" | "command";
+export type EventKind = "door" | "source" | "logger" | "meter" | "command" | "alert";
 export interface SiteEvent {
 	id: number;
 	at: number;
@@ -28,7 +29,11 @@ interface SiteData {
 	meter: MeterFeed & { publish: Publish };
 	meterLive: boolean;
 	channels: Channel[];
-	/** Whole-meter active power, W. */
+	/** AR / SC / EL alerts still arriving, newest occurrence first. */
+	alerts: Alert[];
+	/** The kettle itself is in alarm (arcing). */
+	kettleAlarm: boolean;
+	/** Whole-meter active power, W. Excludes the kettle, which has its own meter. */
 	totalW?: number;
 	source: SourceId;
 	contactors: ReturnType<typeof useContactors>;
@@ -59,9 +64,12 @@ export function SiteDataProvider({ user, children }: { user: string; children: R
 
 	const eltag = meter.appliance?.data;
 	const metering = meter.metering?.data;
-	const channels = useMemo(() => buildChannels(eltag, metering), [eltag, metering]);
+	const kettle = meter.kettle && now - meter.kettle.at < METER_STALE_MS ? meter.kettle.data : undefined;
+	const channels = useMemo(() => buildChannels(eltag, metering, kettle), [eltag, metering, kettle]);
+	const alerts = meter.alerts.filter(a => isActive(a, now)).sort((a, b) => b.since - a.since);
+	const kettleAlarm = alerts.some(a => KETTLE.alarmCodes.includes(a.code));
 	const source = activeSource(meter.aux?.data);
-	const totalW = metering?.a ?? (eltag ? channels.reduce((a, c) => a + (c.w ?? 0), 0) : undefined);
+	const totalW = metering?.a ?? (eltag ? channels.reduce((a, c) => a + (c.source ? 0 : (c.w ?? 0)), 0) : undefined);
 	const today = useTodayKwh(metering);
 
 	const loggerLive = logger.lastAt != null && now - logger.lastAt < LOGGER_STALE_MS;
@@ -153,6 +161,16 @@ export function SiteDataProvider({ user, children }: { user: string; children: R
 		p.cmds = contactors.log.length;
 	}, [contactors.log]);
 
+	const seenAlerts = useRef(new Set<string>());
+	useEffect(() => {
+		for (const a of meter.alerts) {
+			const id = occurrenceId(a);
+			if (seenAlerts.current.has(id)) continue;
+			seenAlerts.current.add(id);
+			push({ at: a.since, kind: "alert", tone: "bad", title: alertTitle(a), sub: `Meter ${KETTLE.meterId}${a.value ? ` · ${a.value}` : ""}` });
+		}
+	}, [meter.alerts]);
+
 	const value: SiteData = {
 		now,
 		logger,
@@ -160,6 +178,8 @@ export function SiteDataProvider({ user, children }: { user: string; children: R
 		meter,
 		meterLive,
 		channels,
+		alerts,
+		kettleAlarm,
 		totalW,
 		source,
 		contactors,
