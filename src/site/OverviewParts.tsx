@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { METER_ID, PHASES, SITE } from "../config";
+import { PHASES } from "../config";
 import { ago, fixed, istHm, kw, power } from "../format";
 import { I } from "../ui/kit";
 import { Sparkline, useTween } from "../ui/viz";
@@ -28,7 +28,7 @@ export function KpiStrip({ go }: { go: (t: Tab, focus?: string) => void }) {
 				<div className="kpispark15">
 					<Sparkline values={hist} width={200} height={34} />
 				</div>
-				<div className="foot">{peak != null ? `Peak ${power(peak)} in the last 10 min` : `Meter ${METER_ID} · waiting`}</div>
+				<div className="foot">{peak != null ? `Peak ${power(peak)} in the last 10 min` : "Waiting for the meter"}</div>
 			</button>
 			<div className="card stat">
 				<div className="lbl" title={today.note}>
@@ -38,7 +38,7 @@ export function KpiStrip({ go }: { go: (t: Tab, focus?: string) => void }) {
 					{kwh == null ? "—" : kwh.toFixed(2)}
 					<small> kWh</small>
 				</div>
-				<div className="foot">From the meter's cumulative register, {fixed(meter.metering?.data.e, 1)} kWh total</div>
+				<div className="foot">Meter total {fixed(meter.metering?.data.e, 1)} kWh</div>
 			</div>
 			<div className={`card stat src15 ${source}`}>
 				<div className="lbl">
@@ -50,7 +50,7 @@ export function KpiStrip({ go }: { go: (t: Tab, focus?: string) => void }) {
 					<i className={source === "battery" ? "on" : ""}>Battery</i>
 					<i>DG</i>
 				</div>
-				<div className="foot">auxData/{METER_ID} · aux1 = {source === "battery" ? 1 : 0}</div>
+				<div className="foot">{meter.aux ? "Supplying the site now" : "Waiting for the meter"}</div>
 			</div>
 			<button className={`card stat ${doorOpen ? "warn15" : ""}`} onClick={() => go("deepdive", DOOR_SIGNAL)}>
 				<div className="lbl">
@@ -60,7 +60,7 @@ export function KpiStrip({ go }: { go: (t: Tab, focus?: string) => void }) {
 					{doorOpen == null ? "—" : doorOpen ? "Open" : "Closed"}
 				</div>
 				<div className="foot">
-					{!loggerLive ? "Logger not reporting" : door ? `Read ${ago(door.t, now)} · ${SITE.loggerId}` : "Waiting"}
+					{!loggerLive ? "Sensor not reporting" : door ? `Updated ${ago(door.t, now)}` : "Waiting"}
 				</div>
 			</button>
 		</div>
@@ -88,7 +88,7 @@ export function PhaseCard() {
 				<div>
 					<h2>Phase balance</h2>
 					<p>
-						Meter {METER_ID} · {fixed(m?.f, 2)} Hz · PF {fixed(m?.pf, 2)}
+						{fixed(m?.f, 2)} Hz · PF {fixed(m?.pf, 2)}
 					</p>
 				</div>
 				<span className="v6tag">{meterLive ? "Live" : "Waiting"}</span>

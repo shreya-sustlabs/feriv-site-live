@@ -12,7 +12,6 @@
 export const DOOR_OPEN_VALUE = 0;
 export const isDoorOpen = (v: number) => v === DOOR_OPEN_VALUE;
 export const doorLabel = (v: number) => (isDoorOpen(v) ? "Open" : "Closed");
-export const DOOR_HINT = `${1 - DOOR_OPEN_VALUE} = closed, ${DOOR_OPEN_VALUE} = open`;
 
 export const LOGGER_BROKER = import.meta.env.LOGGER_MQTT_URL || "wss://mqtt.staging.sustlabs.com:8084/mqtt";
 export const METER_BROKER = import.meta.env.METER_MQTT_URL || "wss://emc.broker.sustlabs.com:8084/mqtt";
@@ -22,7 +21,6 @@ export type SignalKind = "door" | "temperature" | "level" | "pressure";
 export interface SignalDef {
 	signalId: string;
 	signalName: string;
-	signalType: string;
 	kind: SignalKind;
 	unit: string;
 	/** Display range for gauges/tanks. Illustrative until site limits are configured. */
@@ -35,9 +33,7 @@ export interface SignalDef {
 export interface AssetDef {
 	assetId: string;
 	assetName: string;
-	assetType: string;
 	icon: string;
-	plc: string;
 	signal: SignalDef;
 }
 
@@ -54,21 +50,16 @@ export const ASSETS: AssetDef[] = [
 	{
 		assetId: "AJVGM2CH",
 		assetName: "Main DB Door",
-		assetType: "DOOR OPEN",
 		icon: "panel",
-		plc: "Main DB PLC 1 · slave 1",
-		signal: { signalId: "SB1PWC85", signalName: "Door Status", signalType: "Door Open Sensor", kind: "door", unit: "" },
+		signal: { signalId: "SB1PWC85", signalName: "Door Status", kind: "door", unit: "" },
 	},
 	{
 		assetId: "AA00ZTHG",
 		assetName: "Main DB Room Temperature",
-		assetType: "TEMPERATURE",
 		icon: "snow",
-		plc: "Main DB PLC 1 · slave 1",
 		signal: {
 			signalId: "SN6ZM9N8",
 			signalName: "Room Temperature",
-			signalType: "Temperature Sensor",
 			kind: "temperature",
 			unit: "°C",
 			min: 0,
@@ -78,21 +69,16 @@ export const ASSETS: AssetDef[] = [
 	{
 		assetId: "AIOA7TJW",
 		assetName: "Pump Water Level",
-		assetType: "WATERTANK",
 		icon: "tank",
-		plc: "Pump PLC 2 · slave 2",
-		signal: { signalId: "SN9MWSF1", signalName: "Water Level", signalType: "WATER_LEVEL", kind: "level", unit: "%", min: 0, max: 100 },
+		signal: { signalId: "SN9MWSF1", signalName: "Water Level", kind: "level", unit: "%", min: 0, max: 100 },
 	},
 	{
 		assetId: "A6UOA9PM",
 		assetName: "Pump Water Pressure",
-		assetType: "PRESSURE",
 		icon: "gauge",
-		plc: "Pump PLC 2 · slave 2",
 		signal: {
 			signalId: "SNWAR03Y",
 			signalName: "Water Pressure",
-			signalType: "RISER_PRESSURE",
 			kind: "pressure",
 			unit: "bar",
 			min: 0,

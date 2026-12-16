@@ -17,10 +17,8 @@ export interface LoggerFeed {
 	lastAt?: number;
 	/** Logger timestamp of the last message, ms. */
 	lastTs?: number;
-	lastPayload?: Record<string, unknown>;
 	/** Per signal id: every reading since the page opened, oldest first. */
 	series: Record<string, Point[]>;
-	messages: number;
 }
 
 const MAX_POINTS = 720;
@@ -58,7 +56,7 @@ function readSignal(payload: Record<string, unknown>, id: string): number | null
 
 /** Subscribes to logger/signals/<logger-id> and keeps every reading of the four signals. */
 export function useLoggerFeed(): LoggerFeed {
-	const [state, setState] = useState<LoggerFeed>({ status: "connecting", error: null, series: {}, messages: 0 });
+	const [state, setState] = useState<LoggerFeed>({ status: "connecting", error: null, series: {} });
 
 	useEffect(() => {
 		const client = mqtt.connect(LOGGER_BROKER, {
@@ -96,7 +94,7 @@ export function useLoggerFeed(): LoggerFeed {
 					if (v === undefined) continue;
 					series[id] = [...(series[id] ?? []), { t: ts, v }].slice(-MAX_POINTS);
 				}
-				return { ...s, series, lastAt: at, lastTs: ts, lastPayload: payload, messages: s.messages + 1 };
+				return { ...s, series, lastAt: at, lastTs: ts };
 			});
 		});
 

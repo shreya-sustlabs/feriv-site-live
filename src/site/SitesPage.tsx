@@ -9,11 +9,11 @@ export function SitesPage({ onOpen }: { onOpen: () => void }) {
 	const icons = channels.filter(c => c.contactor || c.icon === "ac").slice(0, 5);
 	const line = !loggerLive
 		? logger.lastAt
-			? "The PLC logger is not reporting. Signal states are the last values received."
-			: "Waiting for the PLC logger. Signal states are unknown."
+			? "Site sensors are not reporting. Readings are the last values received."
+			: "Waiting for site sensors. Their states are unknown."
 		: doorOpen
 			? "Main DB door is open."
-			: "All four PLC inputs reporting. Main DB door closed.";
+			: "All four sensors reporting. Main DB door closed.";
 	return (
 		<div className="view-enter">
 			<div className="pagehead">
@@ -32,9 +32,6 @@ export function SitesPage({ onOpen }: { onOpen: () => void }) {
 								<I n="pump" />
 								{SITE.kind}
 							</div>
-							<span className="small">
-								Site {SITE.siteId} · {SITE.loggerId}
-							</span>
 						</div>
 						{!loggerLive ? (
 							<span className="badge b-visibility">

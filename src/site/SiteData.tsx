@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ASSETS, isDoorOpen, METER_ID, SITE } from "../config";
+import { ASSETS, isDoorOpen } from "../config";
 import { activeSource, buildChannels, type Channel, type SourceId } from "../live/channels";
 import { useContactors } from "../live/useContactors";
 import { useTodayKwh } from "../live/useTodayKwh";
@@ -82,7 +82,7 @@ export function SiteDataProvider({ user, children }: { user: string; children: R
 				kind: "door",
 				tone: doorOpen ? "warn" : "ok",
 				title: doorOpen ? "Main DB door opened" : "Main DB door closed",
-				sub: `${DOOR_SIGNAL} · Door Open Sensor`,
+				sub: "Door sensor",
 			});
 		if (doorOpen != null) p.door = doorOpen;
 	}, [doorOpen, door?.t]);
@@ -96,7 +96,7 @@ export function SiteDataProvider({ user, children }: { user: string; children: R
 				kind: "source",
 				tone: source === "battery" ? "warn" : "ok",
 				title: source === "battery" ? "Site moved to battery" : "Site back on grid",
-				sub: `auxData/${METER_ID} · aux1 = ${source === "battery" ? 1 : 0}`,
+				sub: "Power source changed",
 			});
 		p.source = source;
 	}, [source, meter.aux]);
@@ -106,15 +106,15 @@ export function SiteDataProvider({ user, children }: { user: string; children: R
 		if (logger.lastAt == null) return;
 		if (p.logger === undefined) {
 			p.logger = loggerLive;
-			push({ at: Date.now(), kind: "logger", tone: "ok", title: `Logger ${SITE.loggerId} connected`, sub: SITE.loggerTopic });
+			push({ at: Date.now(), kind: "logger", tone: "ok", title: "Site sensors connected", sub: "Door, temperature, level and pressure" });
 		} else if (p.logger !== loggerLive) {
 			p.logger = loggerLive;
 			push({
 				at: Date.now(),
 				kind: "logger",
 				tone: loggerLive ? "ok" : "bad",
-				title: loggerLive ? `Logger ${SITE.loggerId} is reporting again` : `Logger ${SITE.loggerId} stopped reporting`,
-				sub: SITE.loggerTopic,
+				title: loggerLive ? "Site sensors are reporting again" : "Site sensors stopped reporting",
+				sub: "Door, temperature, level and pressure",
 			});
 		}
 	}, [loggerLive, logger.lastAt]);
@@ -124,15 +124,15 @@ export function SiteDataProvider({ user, children }: { user: string; children: R
 		if (!meter.appliance) return;
 		if (p.meter === undefined) {
 			p.meter = meterLive;
-			push({ at: Date.now(), kind: "meter", tone: "ok", title: `Meter ${METER_ID} connected`, sub: "11 channels · raw, eltag, aux" });
+			push({ at: Date.now(), kind: "meter", tone: "ok", title: "Energy meter connected", sub: "Power and appliances" });
 		} else if (p.meter !== meterLive) {
 			p.meter = meterLive;
 			push({
 				at: Date.now(),
 				kind: "meter",
 				tone: meterLive ? "ok" : "bad",
-				title: meterLive ? `Meter ${METER_ID} is reporting again` : `Meter ${METER_ID} stopped reporting`,
-				sub: `meter/eltagData/${METER_ID}`,
+				title: meterLive ? "Energy meter is reporting again" : "Energy meter stopped reporting",
+				sub: "Power and appliances",
 			});
 		}
 	}, [meterLive, meter.appliance]);
@@ -147,7 +147,7 @@ export function SiteDataProvider({ user, children }: { user: string; children: R
 					kind: "command",
 					tone: l.result === "sent" ? "info" : "bad",
 					title: `${l.load} ${l.value ? "on" : "off"} · ${l.result === "sent" ? "command sent" : "send failed"}`,
-					sub: `Contactor ${l.contactor} · ${l.by}`,
+					sub: `By ${l.by}`,
 				}),
 			);
 		p.cmds = contactors.log.length;

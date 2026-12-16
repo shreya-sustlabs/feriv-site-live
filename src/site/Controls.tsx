@@ -1,4 +1,4 @@
-import { ASSETS, METER_ID, METER_TOPICS, PHASES, SITE, doorLabel } from "../config";
+import { ASSETS, PHASES, SITE, doorLabel } from "../config";
 import { ago, istHm, power } from "../format";
 import type { Channel } from "../live/channels";
 import type { CommandLog } from "../live/useContactors";
@@ -32,7 +32,7 @@ function Row({ c }: { c: Channel }) {
 				<small>{st === "unknown" ? "No current reading" : `${power(c.w)} now`}</small>
 			</td>
 			<td>
-				{c.contactor ? `Contactor ${c.contactor}` : "—"}
+				{c.contactor ? "Contactor" : "—"}
 				<small>{c.contactor ? `${c.phase} · cuts supply at the channel` : `${c.phase} · no contactor fitted`}</small>
 			</td>
 			<td>
@@ -73,13 +73,12 @@ function Row({ c }: { c: Channel }) {
 }
 
 export function ControlsTab() {
-	const { channels, meterLive, meter, contactors, reading, now } = useSite();
+	const { channels, meterLive, contactors, reading, now } = useSite();
 	return (
 		<>
 			{!meterLive && (
 				<div className="controlwarning">
-					Controls are unavailable until meter {METER_ID} reports. Contactors keep their last position.
-					{meter.error ? ` Broker: ${meter.error}` : ""}
+					Controls are unavailable until the energy meter reports. Contactors keep their last position.
 				</div>
 			)}
 			<section className="card v6panel">
@@ -87,18 +86,14 @@ export function ControlsTab() {
 					<div>
 						<h2>Relays and contactors at {SITE.siteName}</h2>
 						<p>
-							Three contactors are fitted on meter {METER_ID}. Every command is reviewed first, sent to {METER_TOPICS.control}
-							, and checked against the channel's power.
+							Three loads can be switched. Every command is reviewed first, then checked against the load's power.
 						</p>
 					</div>
 					<span className="v6tag">Admin · manual control</span>
 				</div>
 				<div className="polstrip13">
 					<I n="shield" />
-					<span>
-						No automation policies run here. Each command sets all 40 contactor bits, so the app sends the full current
-						state; unfitted bits are always sent as 0.
-					</span>
+					<span>No automation policies run here. Loads change only when someone confirms a command.</span>
 				</div>
 				{PHASES.map(p => (
 					<div key={p.key}>
@@ -131,8 +126,8 @@ export function ControlsTab() {
 				<section className="card v6panel">
 					<div className="v6head">
 						<div>
-							<h2>PLC inputs · read only</h2>
-							<p>Logger {SITE.loggerId} reports these. They are monitored, never switched.</p>
+							<h2>Sensors · read only</h2>
+							<p>These are monitored, never switched.</p>
 						</div>
 					</div>
 					<div className="tblwrap11">
@@ -144,9 +139,7 @@ export function ControlsTab() {
 										<tr key={a.assetId}>
 											<td>
 												<b>{a.assetName}</b>
-												<small>
-													{a.signal.signalId} · {a.plc}
-												</small>
+												<small>{a.signal.signalName}</small>
 											</td>
 											<td>
 												{r == null
@@ -183,9 +176,9 @@ export function ControlsTab() {
 								<li key={l.at}>
 									<time>{istHm(l.at)}</time>
 									<div>
-										{l.load} {l.value ? "on" : "off"} · contactor {l.contactor}
+										{l.load} {l.value ? "on" : "off"}
 										<small>
-											{l.result === "sent" ? `Sent [${l.payload.join(",")}]` : `Failed: ${l.error}`} · {l.by}
+											{l.result === "sent" ? "Sent" : "Failed to send"} · {l.by}
 										</small>
 									</div>
 								</li>
@@ -195,7 +188,7 @@ export function ControlsTab() {
 								<time>—</time>
 								<div>
 									No commands yet this session
-									<small>Each command is logged with who sent it and the exact payload.</small>
+									<small>Each command is logged with who sent it.</small>
 								</div>
 							</li>
 						)}

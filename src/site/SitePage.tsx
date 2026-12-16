@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { METER_ID, SITE, isDoorOpen } from "../config";
+import { SITE, isDoorOpen } from "../config";
 import { ago, fixed, power } from "../format";
-import { I, useUi } from "../ui/kit";
+import { I } from "../ui/kit";
 import { AppliancesCard } from "./Appliances";
 import { ControlsTab } from "./Controls";
 import { PowerNowCard } from "./PowerNowCard";
@@ -10,7 +10,7 @@ import { DOOR_SIGNAL, useSite } from "./SiteData";
 import { ActivityFeed, KpiStrip, PhaseCard, type Tab } from "./OverviewParts";
 const TABS: [Tab, string, string][] = [
 	["overview", "Overview", "home"],
-	["deepdive", "Deep dive · 4 signals", "chart"],
+	["deepdive", "Deep dive", "chart"],
 	["controls", "Controls", "settings"],
 ];
 
@@ -23,12 +23,11 @@ function SiteAlert() {
 					<I n="wifioff" />
 				</span>
 				<div>
-					<h2>Logger {SITE.loggerId} is not reporting</h2>
+					<h2>Site sensors are not reporting</h2>
 					<p>
 						{logger.lastAt
-							? `Last message ${ago(logger.lastAt, now)}. Readings below are the last values received.`
-							: `Nothing received on ${SITE.loggerTopic} yet. States stay unknown until the first message arrives.`}
-						{logger.error ? ` Broker: ${logger.error}` : ""}
+							? `Last updated ${ago(logger.lastAt, now)}. Readings below are the last values received.`
+							: "Nothing received yet. States stay unknown until the first reading arrives."}
 					</p>
 				</div>
 			</div>
@@ -44,7 +43,7 @@ function SiteAlert() {
 				</span>
 				<div>
 					<h2>Review · Main DB door is open</h2>
-					<p>Door Open Sensor reads open, {ago(since, now).replace(" ago", "")}. Check it is meant to be open.</p>
+					<p>Open for {ago(since, now).replace(" ago", "")}. Check it is meant to be open.</p>
 				</div>
 			</div>
 		);
@@ -56,31 +55,31 @@ function SiteGlance({ go }: { go: (t: Tab) => void }) {
 	const { loggerLive, logger, meterLive, meter, source, totalW, doorOpen, now } = useSite();
 	const m = meter.metering?.data;
 	const title = !loggerLive
-		? "The PLC logger is not reporting."
+		? "Site sensors are not reporting."
 		: doorOpen
 			? "The Main DB door is open."
 			: "A calm view of the site.";
 	const text = !loggerLive
-		? "Door, temperature, level and pressure stay at their last values until the logger reconnects."
+		? "Door, temperature, level and pressure stay at their last values until the sensors reconnect."
 		: doorOpen
 			? "Everything else reads normally. Confirm the door is meant to be open."
-			: "Door closed and every PLC input reporting. No limits are configured yet, so readings are shown without judgement.";
+			: "Door closed and every sensor reporting.";
 	return (
 		<section className="card sitequick">
 			<span className="v6tag">ACMS monitoring</span>
 			<h2 style={{ marginTop: 13 }}>{title}</h2>
 			<p style={{ marginTop: 10 }}>{text}</p>
 			<div className="kv">
-				<span>PLC logger {SITE.loggerId}</span>
+				<span>Site sensors</span>
 				<b>{loggerLive ? `Reporting · ${ago(logger.lastAt, now)}` : logger.lastAt ? "Not reporting" : "No data yet"}</b>
 			</div>
 			<div className="kv">
-				<span>Office meter {METER_ID}</span>
-				<b>{meterLive ? `Reporting · ${power(totalW)}` : meter.status === "connected" ? "Waiting for data" : meter.status}</b>
+				<span>Energy meter</span>
+				<b>{meterLive ? `Reporting · ${power(totalW)}` : meter.status === "connected" ? "Waiting for data" : "Not connected"}</b>
 			</div>
 			<div className="kv">
 				<span>Power source</span>
-				<b>{source === "battery" ? "Battery (aux1 = 1)" : "Grid"}</b>
+				<b>{source === "battery" ? "Battery" : "Grid"}</b>
 			</div>
 			<div className="kv">
 				<span>Voltage · power factor</span>
@@ -105,7 +104,6 @@ function SiteGlance({ go }: { go: (t: Tab) => void }) {
 }
 
 function Overview({ go }: { go: (t: Tab, focus?: string) => void }) {
-	const { toast } = useUi();
 	return (
 		<div className="stagger15">
 			<KpiStrip go={go} />
@@ -119,9 +117,9 @@ function Overview({ go }: { go: (t: Tab, focus?: string) => void }) {
 			</div>
 			<AppliancesCard />
 			<div className="storefootnote">
-				<span>Live MQTT data · Off is different from unknown · Contactors 5–7 can be switched from Controls.</span>
-				<button onClick={() => toast(`Meter ${METER_ID} on the EMC broker · logger ${SITE.loggerId} on the staging broker`)}>
-					Panel & monitoring details <I n="arrow" />
+				<span>Live data · Off is different from unknown · Switchable loads are in Controls.</span>
+				<button onClick={() => go("controls")}>
+					Open controls <I n="arrow" />
 				</button>
 			</div>
 			<SignalsIntro
@@ -152,15 +150,15 @@ export function SitePage({ onBack }: { onBack: () => void }) {
 			</button>
 			<div className="pagehead">
 				<div>
-					<div className="eyebrow">Site {SITE.siteId} · Logger {SITE.loggerId}</div>
+					<div className="eyebrow">Site overview</div>
 					<h1 className="h1">{SITE.siteName}</h1>
 					<div className="sitekind">
 						<I n="pump" />
 						{SITE.kind} · Live telemetry
 					</div>
 					<div className="metadata-strip">
-						<span>4 PLC signals</span>
-						<span>Meter {METER_ID} · 11 channels</span>
+						<span>4 sensors</span>
+						<span>11 metered loads</span>
 						<span>Owner: {SITE.owner}</span>
 					</div>
 				</div>

@@ -27,7 +27,7 @@ const CONN: Record<ConnStatus, string> = {
 function Conn({ label, status, live }: { label: string; status: ConnStatus; live: boolean }) {
 	const ok = status === "connected" && live;
 	return (
-		<span className={`badge ${ok ? "b-ok" : status === "connected" ? "b-medium" : "b-neutral"}`} title={`${label} broker: ${CONN[status]}`}>
+		<span className={`badge ${ok ? "b-ok" : status === "connected" ? "b-medium" : "b-neutral"}`} title={`${label}: ${CONN[status]}`}>
 			<i className={`dot ${ok ? "d-ok" : "d-medium"}`} />
 			{label} · {status === "connected" ? (live ? "Live" : "No data") : CONN[status]}
 		</span>
@@ -82,7 +82,7 @@ export function Shell({ email, onSignOut, onSites, children }: { email: string; 
 						<span className="lbl">IST</span>
 					</div>
 					<div className="topright">
-						<Conn label="Logger" status={logger.status} live={loggerLive} />
+						<Conn label="Sensors" status={logger.status} live={loggerLive} />
 						<Conn label="Meter" status={meter.status} live={meterLive} />
 						<button className="iconbtn" onClick={cycle} aria-label={`Theme: ${theme}. Change theme`} title={`Theme: ${theme}`}>
 							<I n={theme === "dark" ? "moon" : theme === "light" ? "sun" : "auto"} />

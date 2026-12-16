@@ -13,9 +13,7 @@ export interface CommandLog {
 	contactor: number;
 	load: string;
 	value: boolean;
-	payload: number[];
 	result: "sent" | "failed";
-	error?: string;
 	by: string;
 }
 
@@ -84,10 +82,9 @@ export function useContactors(feed: MeterFeed & { publish: Publish }, by: string
 			try {
 				await publish(METER_TOPICS.control, payload);
 				setOn(next);
-				setLog(l => [{ at: Date.now(), contactor: n, load, value, payload: payload.ContactorControl.Contactor, result: "sent" as const, by }, ...l].slice(0, 30));
+				setLog(l => [{ at: Date.now(), contactor: n, load, value, result: "sent" as const, by }, ...l].slice(0, 30));
 			} catch (e) {
-				const error = e instanceof Error ? e.message : String(e);
-				setLog(l => [{ at: Date.now(), contactor: n, load, value, payload: payload.ContactorControl.Contactor, result: "failed" as const, error, by }, ...l].slice(0, 30));
+				setLog(l => [{ at: Date.now(), contactor: n, load, value, result: "failed" as const, by }, ...l].slice(0, 30));
 				throw e;
 			} finally {
 				setPending(p => {

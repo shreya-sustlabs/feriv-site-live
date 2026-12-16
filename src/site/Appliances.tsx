@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { METER_ID, METER_TOPICS, SITE } from "../config";
+import { FITTED_CONTACTORS, SITE } from "../config";
 import { fixed, power } from "../format";
 import type { Channel } from "../live/channels";
-import { encodeContactors } from "../live/contactors";
-import { FITTED_CONTACTORS } from "../config";
 import { I, useUi } from "../ui/kit";
 import { useSite } from "./SiteData";
 
@@ -30,7 +28,7 @@ function ApplianceCard({ c, max }: { c: Channel; max: number }) {
 			<span className="appicon">
 				<I n={c.icon} />
 			</span>
-			{c.contactor && <span className="appmanaged">Contactor {c.contactor}</span>}
+			{c.contactor && <span className="appmanaged">Switchable</span>}
 			<span className="appname">{c.name}</span>
 			<span className="appvalue">{value}</span>
 			<span className="appbar15" aria-hidden="true">
@@ -61,7 +59,7 @@ export function AppliancesCard() {
 			<div className="appliancehead">
 				<div>
 					<h2 className="h2">Your appliances</h2>
-					<p className="sub">Office meter {METER_ID} channels. Select an icon for details and its supply switch.</p>
+					<p className="sub">Select an icon for details and its supply switch.</p>
 				</div>
 				<div className="seg" role="group" aria-label="Sort appliances">
 					<button aria-pressed={sort === "power"} onClick={() => setSort("power")}>
@@ -123,7 +121,6 @@ export function ApplianceSheet({ id }: { id: string }) {
 									: st === "on"
 										? `Running now · from ${source === "battery" ? "battery" : "grid"}`
 										: "Off now"}
-							{c.contactor ? ` · Contactor ${c.contactor}` : ""}
 						</p>
 					</div>
 				</div>
@@ -160,9 +157,6 @@ export function ApplianceSheet({ id }: { id: string }) {
 							? "Loads the meter sees that are not wired to a channel. Meter total minus every channel."
 							: "No contactor is fitted on this channel. It is metered only."}
 				</p>
-				<p className="small" style={{ marginTop: 18 }}>
-					Live from meter/eltagData/{METER_ID}.
-				</p>
 			</div>
 			<div className="sf">
 				<button className="btn" onClick={closeSheet}>
@@ -187,10 +181,7 @@ export function ConfirmSwitch({ id, to }: { id: string; to: boolean }) {
 	const c = channels.find(x => x.id === id);
 	if (!c?.contactor) return null;
 	const n = c.contactor;
-	const next = [...contactors.on];
-	next[n - 1] = to;
-	const bytes = encodeContactors(next.map((v, i) => v && FITTED_CONTACTORS.includes(i + 1)));
-	const others = FITTED_CONTACTORS.filter(x => x !== n);
+	const others = channels.filter(x => x.contactor && x.contactor !== n && FITTED_CONTACTORS.includes(x.contactor)).map(x => x.name);
 
 	const confirm = async () => {
 		setBusy(true);
@@ -200,7 +191,8 @@ export function ConfirmSwitch({ id, to }: { id: string; to: boolean }) {
 			closeSheet();
 			toast(`${c.name} ${to ? "on" : "off"} · command sent. Waiting for the meter to confirm.`);
 		} catch (e) {
-			setError(e instanceof Error ? e.message : String(e));
+			console.error("Contactor command failed", e);
+			setError("Check your connection and try again.");
 			setBusy(false);
 		}
 	};
@@ -213,7 +205,7 @@ export function ConfirmSwitch({ id, to }: { id: string; to: boolean }) {
 					Turn {to ? "on" : "off"} {c.name} · {SITE.siteName}
 				</h2>
 				<p className="sub" style={{ marginTop: 4 }}>
-					1 change · {to ? "restores" : "cuts"} supply at contactor {n}
+					1 change · {to ? "restores" : "cuts"} supply at its contactor
 					{!to && c.w ? ` · drawing ${power(c.w)} now` : ""}
 				</p>
 			</div>
@@ -231,12 +223,10 @@ export function ConfirmSwitch({ id, to }: { id: string; to: boolean }) {
 					</div>
 				</div>
 				<p className="excl">
-					<b>Won’t change:</b> contactors {others.join(" and ")} keep their current state. Channels without a contactor are
-					metered only.
+					<b>Won’t change:</b> {others.join(" and ")} keep their current state. Every other load is metered only.
 				</p>
 				<p className="excl" style={{ marginTop: 6 }}>
-					Publishes {`{"ContactorControl":{"Contactor":[${bytes.join(",")}]}}`} to {METER_TOPICS.control} (QoS 1). A
-					command sent is not shown as done until the channel's power confirms it.
+					A command sent is not shown as done until the channel's power confirms it.
 				</p>
 				{error && (
 					<p className="excl" style={{ color: "var(--red)", marginTop: 6 }}>

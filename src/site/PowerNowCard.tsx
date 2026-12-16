@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { METER_ID } from "../config";
 import { kw, power } from "../format";
 import type { Channel, SourceId } from "../live/channels";
 import { I, useUi } from "../ui/kit";
@@ -64,7 +63,7 @@ export function PowerNowCard() {
 	const sources: Src[] = [
 		{ key: "grid", name: "Grid", icon: "grid", cssVar: "--grid", v: source === "grid" ? totalKw : 0, label: "" },
 		{ key: "battery", name: "Battery", icon: "ups", cssVar: "--bat14", v: source === "battery" ? totalKw : 0, label: "" },
-		{ key: "dg", name: "DG", icon: "dg", cssVar: "--dg", v: 0, label: "No input" },
+		{ key: "dg", name: "DG", icon: "dg", cssVar: "--dg", v: 0, label: "Not connected" },
 	].map(s => ({ ...s, key: s.key as SourceId, label: s.label || (s.v > 0.0005 ? `${kw(s.v, 2)} kW` : "Standby") }));
 	const dests = hasData ? destinations(channels, totalKw) : [];
 
@@ -191,7 +190,7 @@ export function PowerNowCard() {
 						<small>{hasData ? "kW" : "No current reading"}</small>
 					</div>
 				</div>
-				<span className="windtag">{meterLive ? `LIVE · METER ${METER_ID}` : `METER ${METER_ID} · WAITING`}</span>
+				<span className="windtag">{meterLive ? "LIVE" : "WAITING"}</span>
 			</div>
 			{hasData ? (
 				<>
@@ -230,9 +229,7 @@ export function PowerNowCard() {
 						</div>
 					</div>
 					<div className="windcaption">
-						<span>
-							Source from auxData/{METER_ID}: aux1 = 1 means battery, otherwise grid. Strands follow live power.
-						</span>
+						<span>Strands follow live power.</span>
 						<button aria-pressed={paused} onClick={() => setPaused(p => !p)}>
 							<I n={paused ? "play" : "pause"} />
 							<span>{paused ? "Play motion" : "Pause motion"}</span>
@@ -241,7 +238,7 @@ export function PowerNowCard() {
 				</>
 			) : (
 				<div className="empty">
-					<strong>Waiting for meter {METER_ID}.</strong>Equipment states stay unknown until the first reading arrives.
+					<strong>Waiting for the energy meter.</strong>Equipment states stay unknown until the first reading arrives.
 				</div>
 			)}
 		</section>

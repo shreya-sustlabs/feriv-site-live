@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ASSETS, DOOR_HINT, DOOR_OPEN_VALUE, SITE, doorLabel, isDoorOpen, type AssetDef } from "../config";
+import { ASSETS, DOOR_OPEN_VALUE, doorLabel, isDoorOpen, type AssetDef } from "../config";
 import { ago, fixed, istTime } from "../format";
 import type { Point } from "../mqtt/useLoggerFeed";
 import { I } from "../ui/kit";
@@ -58,12 +58,8 @@ function CardFoot({ a, p, series }: { a: AssetDef; p?: Point; series: Point[] })
 	const { now } = useSite();
 	return (
 		<div className="resource-foot9">
-			<span>{p ? `${istTime(p.t)} IST · ${ago(p.t, now)}` : SITE.loggerTopic}</span>
-			{a.signal.kind !== "door" ? (
-				<Sparkline values={series.slice(-60).map(x => x.v ?? NaN)} width={96} height={26} />
-			) : (
-				<span className="small">{a.plc}</span>
-			)}
+			<span>{p ? `${istTime(p.t)} IST · ${ago(p.t, now)}` : "Waiting for data"}</span>
+			{a.signal.kind !== "door" && <Sparkline values={series.slice(-60).map(x => x.v ?? NaN)} width={96} height={26} />}
 		</div>
 	);
 }
@@ -76,9 +72,7 @@ function Head({ a, cls }: { a: AssetDef; cls: string }) {
 			</span>
 			<div style={{ flex: 1, minWidth: 0 }}>
 				<h3>{a.assetName}</h3>
-				<small>
-					{a.signal.signalId} · {a.assetType}
-				</small>
+				<small>{a.signal.signalName}</small>
 			</div>
 			<span className={`pulse15 ${cls}`} title="Receiving live readings" />
 		</div>
@@ -111,7 +105,7 @@ function LevelCard({ a, onOpen }: CardProps) {
 					<strong className="resource-value9">
 						{fixed(v, 1)} <small>%</small>
 					</strong>
-					<p>{a.signal.signalName} · capacity not configured</p>
+					<p>Tank level</p>
 					<TrendChip t={trend(series, 1, "%")} />
 					<span className={`resource-state9 ${st.cls}`} style={{ marginTop: 8 }}>
 						{st.label}
@@ -178,7 +172,7 @@ function DoorCard({ a, onOpen }: CardProps) {
 					</strong>
 					<p>
 						{p?.v == null
-							? `Door Open Sensor · ${DOOR_HINT}`
+							? "No reading yet"
 							: since && since !== series[0]?.t
 								? `For ${ago(since, now).replace(" ago", "")}`
 								: "Since this page opened"}
@@ -227,13 +221,13 @@ export function SignalsIntro({ action }: { action?: React.ReactNode }) {
 	return (
 		<div className="module-intro9">
 			<div>
-				<span className="v6tag">PLC inputs · logger {SITE.loggerId}</span>
+				<span className="v6tag">Site sensors</span>
 				<h2>Door, temperature, water level and pressure.</h2>
 				<p>
 					<span className={`pulse15 inline ${loggerLive ? "normal" : "review"}`} />
 					{logger.lastAt
-						? `${loggerLive ? "Live" : "Not reporting"} · last message ${ago(logger.lastAt, now)} · ${logger.messages} this session`
-						: `Waiting for the first message on ${SITE.loggerTopic}`}
+						? `${loggerLive ? "Live" : "Not reporting"} · updated ${ago(logger.lastAt, now)}`
+						: "Waiting for the first reading"}
 				</p>
 			</div>
 			{action}
@@ -274,7 +268,7 @@ function SignalTrend({ a, win, all }: { a: AssetDef; win: number; all: Point[] }
 					</span>
 					{a.assetName} · {a.signal.signalName}
 				</h3>
-				<small>{door ? DOOR_HINT : a.signal.unit}</small>
+				{!door && <small>{a.signal.unit}</small>}
 			</header>
 			<div className="tstats15">
 				{door ? (
@@ -351,8 +345,7 @@ export function DeepDive({ focus }: { focus?: string | null }) {
 					<div>
 						<h2>Live trends</h2>
 						<p>
-							Every message on {SITE.loggerTopic}, on the logger's own timestamps. Hover or use ← → on a chart to read a
-							point. Kept only while this page is open.
+							Hover or use ← → on a chart to read a point. Kept only while this page is open.
 						</p>
 					</div>
 					<div className="v6controls">
@@ -379,10 +372,8 @@ export function DeepDive({ focus }: { focus?: string | null }) {
 			<section className="card v6panel mt">
 				<div className="v6head">
 					<div>
-						<h2>Signal register</h2>
-						<p>
-							Site {SITE.siteId} · {SITE.siteName} · Logger {SITE.loggerId}
-						</p>
+						<h2>Latest readings</h2>
+						<p>Select a row to see its trend.</p>
 					</div>
 				</div>
 				<div className="tblwrap11">
@@ -390,10 +381,7 @@ export function DeepDive({ focus }: { focus?: string | null }) {
 						<thead>
 							<tr>
 								<th>Asset</th>
-								<th>Asset type</th>
-								<th>Signal</th>
-								<th>Signal type</th>
-								<th>PLC</th>
+								<th>Reading</th>
 								<th>Latest</th>
 							</tr>
 						</thead>
@@ -404,15 +392,8 @@ export function DeepDive({ focus }: { focus?: string | null }) {
 									<tr key={a.assetId} className="rowlink15" onClick={() => openTrend(a.signal.signalId)}>
 										<td>
 											<b>{a.assetName}</b>
-											<small>{a.assetId}</small>
 										</td>
-										<td>{a.assetType}</td>
-										<td>
-											<b>{a.signal.signalName}</b>
-											<small>{a.signal.signalId}</small>
-										</td>
-										<td>{a.signal.signalType}</td>
-										<td>{a.plc}</td>
+										<td>{a.signal.signalName}</td>
 										<td>
 											<b>
 												{p == null
@@ -432,37 +413,6 @@ export function DeepDive({ focus }: { focus?: string | null }) {
 					</table>
 				</div>
 			</section>
-			<RawMessage />
 		</>
-	);
-}
-
-function RawMessage() {
-	const { logger } = useSite();
-	const [copied, setCopied] = useState(false);
-	const text = logger.lastPayload ? JSON.stringify(logger.lastPayload, null, 2) : "—";
-	return (
-		<section className="card v6panel mt">
-			<div className="v6head">
-				<div>
-					<h2>Last message</h2>
-					<p>{logger.lastAt ? `Received ${istTime(logger.lastAt)} IST` : "Nothing received yet."}</p>
-				</div>
-				<button
-					className="btn sm"
-					disabled={!logger.lastPayload}
-					onClick={() => {
-						navigator.clipboard?.writeText(text).then(() => {
-							setCopied(true);
-							setTimeout(() => setCopied(false), 1500);
-						});
-					}}
-				>
-					<I n={copied ? "check" : "down"} />
-					{copied ? "Copied" : "Copy JSON"}
-				</button>
-			</div>
-			<pre className="routes11">{text}</pre>
-		</section>
 	);
 }
