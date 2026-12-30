@@ -1,6 +1,6 @@
 /**
  * The one site this app shows. Hard-coded for now: the rows below are what was
- * inserted on stage (site 14, logger LSV0DNJ4). Load them from the backend
+ * inserted on stage (site 14, logger LZH9BX0K). Load them from the backend
  * once a site/asset endpoint is wired in.
  */
 
@@ -42,8 +42,8 @@ export const SITE = {
 	siteName: "Office Testing",
 	kind: "Main DB & pump room · ACMS testing",
 	owner: "SustLabs office",
-	loggerId: "LSV0DNJ4",
-	loggerTopic: "logger/signals/LSV0DNJ4",
+	loggerId: "LZH9BX0K",
+	loggerTopic: "logger/signals/LZH9BX0K",
 };
 
 export const ASSETS: AssetDef[] = [

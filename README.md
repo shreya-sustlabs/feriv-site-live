@@ -19,7 +19,7 @@ because live readings come straight from the MQTT brokers.
 
 | What | Broker | Topic |
 | --- | --- | --- |
-| Door, room temperature, water level, water pressure | `LOGGER_MQTT_URL` (staging) | `logger/signals/LSV0DNJ4` |
+| Door, room temperature, water level, water pressure | `LOGGER_MQTT_URL` (staging) | `logger/signals/LZH9BX0K` |
 | Power right now, appliances | `METER_MQTT_URL` (EMC) | `raw/13408`, `meter/eltagData/13408` |
 | Power source (aux1 = 1 → battery, else grid) | EMC | `auxData/13408` |
 | Kettle (runs on the DG, own meter) | EMC | `raw/9752` |
